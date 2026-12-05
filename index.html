@@ -1234,6 +1234,8 @@ function applyFlowerGeometry(key) {
   const meta = FLOWER_META[key];
   if (!meta) return;
   currentFlower = key;
+  const counterEl = document.getElementById('counter');
+  if (counterEl) counterEl.textContent = `${FLOWER_KEYS.indexOf(key) + 1} / ${FLOWER_KEYS.length}`;
   updateNextButton();
 
   badgeEl.style.opacity = '0';
@@ -1305,8 +1307,7 @@ document.getElementById('ui').addEventListener('click', e => {
 });
 
 // Load the first flower in the requested sequence and unfurl on page open
-applyFlowerGeometry('rose');
-updateNextButton();
+// The 100-flower companion initializes the first species after registration.
 bloom.phase = 'opening';
 bloom.progress = 0.0;
 
@@ -1488,6 +1489,20 @@ function frameLoop(now) {
   requestAnimationFrame(frameLoop);
 }
 requestAnimationFrame(frameLoop);
+
+window.__BOTANICAL_APP__ = {
+  get PTS() { return PTS; },
+  get HAIR() { return HAIR; },
+  get FIL() { return FIL; },
+  get CONN() { return CONN; },
+  get surfSamples() { return surfSamples; },
+  rand, rnd, clamp, smooth, mix3, norm, cross, frame, petalSurface, put,
+  seedRng, addStem, addLeaf, addConnections, clearBuffers, uploadBuf, B, LIGHT,
+  FLOWER_META, FLOWER_KEYS, bloom,
+  applyFlowerGeometry, updateNextButton, stepFlower, transitionToFlower,
+  buildRoseScene, buildSunflowerScene, buildLavenderScene, buildHydrangeaScene, buildLilyScene
+};
 </script>
+<script src="catalog.js"></script>
 </body>
 </html>
