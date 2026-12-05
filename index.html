@@ -1509,6 +1509,16 @@ window.__BOTANICAL_APP__ = {
   buildRoseScene, buildSunflowerScene, buildLavenderScene, buildHydrangeaScene, buildLilyScene
 };
 </script>
-<script src="catalog.js"></script>
+<script>
+window.setTimeout(() => {
+  if (!window.__BOTANICAL_CATALOG_READY__) {
+    const notice = document.createElement('div');
+    notice.textContent = 'The flower collection did not finish loading. Please refresh this page.';
+    notice.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:50;max-width:86vw;padding:14px 18px;border:1px solid rgba(255,255,255,.22);border-radius:12px;background:rgba(12,12,18,.94);color:#fff;text-align:center;font:14px/1.5 system-ui,sans-serif';
+    document.body.appendChild(notice);
+  }
+}, 5000);
+</script>
+<script src="catalog.js?v=flower-visible-fix-20261205" onerror="window.__BOTANICAL_CATALOG_LOAD_ERROR__=true"></script>
 </body>
 </html>
