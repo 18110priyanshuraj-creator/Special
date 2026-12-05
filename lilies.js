@@ -57,7 +57,7 @@
   function ease(t){return 1-Math.pow(1-t,3);}
   let start=null, raf=null, reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function frame(now){raf=null;if(start===null)start=now;let t=reduced?4:Math.min(8,(now-start)/1000);ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
-    if(t<1.55){codeIntro(t);let f=Math.max(0,Math.min(1,(t-1.03)/.52));if(f>0){ctx.save();ctx.globalAlpha=f;ctx.filter='blur('+Math.max(0,16*(1-f))+'px';ctx.drawImage(scene,0,0);ctx.restore();caption(1);}}
+    if(t<1.55){codeIntro(t);let f=Math.max(0,Math.min(1,(t-1.03)/.52));if(f>0){ctx.save();ctx.globalAlpha=f;ctx.filter='blur('+Math.max(0,16*(1-f))+'px)';ctx.drawImage(scene,0,0);ctx.restore();caption(1);}}
     else{let p=ease(Math.min(1,(t-1.55)/2)),blur=13*(1-p),scale=1.055-.055*p,sway=t>3.55?Math.sin((t-3.55)*.7)*.8:0;ctx.save();ctx.globalAlpha=p;ctx.translate(W/2+sway,H/2);ctx.scale(scale,scale);ctx.translate(-W/2,-H/2);ctx.filter=blur>.1?'blur('+blur+'px)':'none';ctx.drawImage(scene,0,0);ctx.restore();caption(1);}
     if(t<8&&!reduced)raf=requestAnimationFrame(frame);else{ctx.setTransform(1,0,0,1,0,0);ctx.filter='none';ctx.globalAlpha=1;ctx.drawImage(scene,0,0);caption(1);}}
   build();raf=requestAnimationFrame(frame);
