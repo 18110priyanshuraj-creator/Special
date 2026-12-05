@@ -1396,6 +1396,12 @@ addEventListener('keydown', e => {
 });
 
 function frameLoop(now) {
+  // The external flower catalogue may still be loading on a slow mobile connection.
+  // Keep the animation loop alive until it registers the first flower.
+  if (!currentFlower || !FLOWER_META[currentFlower]) {
+    requestAnimationFrame(frameLoop);
+    return;
+  }
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   if (!paused) t += dt;
