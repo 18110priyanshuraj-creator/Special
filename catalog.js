@@ -470,4 +470,5 @@ function buildCatalogFlowerScene(cfg, index) {
   ui.innerHTML = '<button class="pill" id="nextFlower" type="button" aria-label="Next flower" title="Next flower">✿</button><span id="counter" aria-live="polite" style="color:rgba(255,255,255,.74);font-size:11px;font-variant-numeric:tabular-nums;padding:0 6px;white-space:nowrap">1 / 100</span>';
   app.updateNextButton();
   app.applyFlowerGeometry(FLOWER_KEYS[0]);
+  window.__BOTANICAL_CATALOG_READY__ = true;
 })();
