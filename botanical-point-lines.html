@@ -43,6 +43,14 @@
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
   }
   #ui::-webkit-scrollbar { display: none; }
+  #nextFlower {
+    flex: 0 0 auto; width: 34px; height: 34px; display: grid; place-items: center;
+    border: 1px solid rgba(255,255,255,.24); border-radius: 50%;
+    background: rgba(255,255,255,.12); color: #fff; font-size: 17px; cursor: pointer;
+    transition: background .2s ease, opacity .2s ease, transform .2s ease;
+  }
+  #nextFlower:hover:not(:disabled) { background: rgba(255,255,255,.24); transform: scale(1.06); }
+  #nextFlower:disabled { opacity: .35; cursor: default; }
   .pill {
     appearance: none;
     border: 1px solid transparent;
@@ -87,13 +95,14 @@
 <div id="badge">Lily &middot; Point-Lines</div>
 <canvas id="gl"></canvas>
 <nav id="ui" aria-label="Flower selector">
-  <button class="pill active" data-flower="lily">Lily</button>
-  <button class="pill" data-flower="rose">Rose</button>
+  <button class="pill active" data-flower="rose">Rose</button>
   <button class="pill" data-flower="spider">Spider Lily</button>
   <button class="pill" data-flower="sunflower">Sunflower</button>
   <button class="pill" data-flower="lavender">Lavender</button>
   <button class="pill" data-flower="hydrangea">Hydrangea</button>
   <button class="pill" data-flower="bouquet">Mixed Bouquet</button>
+  <button class="pill" data-flower="lily">Lily</button>
+  <button id="nextFlower" type="button" aria-label="Next flower" title="Next flower">🌸</button>
 </nav>
 
 <script>
@@ -1208,8 +1217,9 @@ const FLOWER_META = {
   bouquet:   { label: 'Mixed Bouquet · Point-Lines',  camW: 7.8, camY: 0.28, spanY: 2.95, spanX: 2.75, build: buildBouquetScene }
 };
 
-const FLOWER_KEYS = Object.keys(FLOWER_META);
-let currentFlower = 'lily';
+// Presentation order: Lily is the final flower in the sequence.
+const FLOWER_KEYS = ['rose', 'spider', 'sunflower', 'lavender', 'hydrangea', 'bouquet', 'lily'];
+let currentFlower = 'rose';
 const badgeEl = document.getElementById('badge');
 
 // Bloom transition state machine: 'closing' -> swap -> 'opening' -> 'idle'
@@ -1224,6 +1234,7 @@ function applyFlowerGeometry(key) {
   const meta = FLOWER_META[key];
   if (!meta) return;
   currentFlower = key;
+  updateNextButton();
 
   badgeEl.style.opacity = '0';
   badgeEl.style.transform = 'translateX(-50%) translateY(-4px)';
@@ -1254,29 +1265,48 @@ function transitionToFlower(key, dir = 1.0) {
   if (key === currentFlower && bloom.phase === 'idle') return;
   bloom.dir = dir;
   bloom.pendingKey = key;
+  updateNextButton();
   // If already mid-close, keep closing; otherwise fold current flower inward first
   if (bloom.phase !== 'closing') {
     bloom.phase = 'closing';
   }
 }
 
+function updateNextButton() {
+  const btn = document.getElementById('nextFlower');
+  if (!btn) return;
+  const idx = FLOWER_KEYS.indexOf(bloom.pendingKey || currentFlower);
+  const atEnd = idx >= FLOWER_KEYS.length - 1;
+  btn.disabled = atEnd;
+  btn.setAttribute('aria-label', atEnd ? 'Sequence complete' : 'Next flower');
+  btn.title = atEnd ? 'Sequence complete' : 'Next flower';
+}
 function stepFlower(delta) {
   const idx = FLOWER_KEYS.indexOf(bloom.pendingKey || currentFlower);
-  const nextIdx = (idx + delta + FLOWER_KEYS.length) % FLOWER_KEYS.length;
+  const nextIdx = Math.max(0, Math.min(FLOWER_KEYS.length - 1, idx + delta));
+  if (nextIdx === idx) {
+    updateNextButton();
+    return;
+  }
   transitionToFlower(FLOWER_KEYS[nextIdx], delta >= 0 ? 1.0 : -1.0);
 }
 
 document.getElementById('ui').addEventListener('click', e => {
+  if (e.target.closest('#nextFlower')) {
+    stepFlower(1);
+    return;
+  }
   const btn = e.target.closest('.pill');
   if (btn && btn.dataset.flower) {
-    const curIdx = FLOWER_KEYS.indexOf(currentFlower);
+    const curIdx = FLOWER_KEYS.indexOf(bloom.pendingKey || currentFlower);
     const nextIdx = FLOWER_KEYS.indexOf(btn.dataset.flower);
     transitionToFlower(btn.dataset.flower, nextIdx >= curIdx ? 1.0 : -1.0);
   }
 });
 
-// Load initial flower and unfurl on page open
-applyFlowerGeometry('lily');
+// Load the first flower in the requested sequence and unfurl on page open
+applyFlowerGeometry('rose');
+updateNextButton();
 bloom.phase = 'opening';
 bloom.progress = 0.0;
 
