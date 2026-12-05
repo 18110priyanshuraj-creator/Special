@@ -393,6 +393,7 @@ function addCatalogHead(center, axis, L, cfg, pal) {
 }
 
 function buildCatalogFlowerScene(cfg, index) {
+  refreshCatalogBuffers();
   const root=[0.02,-2.58,-0.22], pal=CATALOG_PALETTES[cfg.palette]||CATALOG_PALETTES.rose;
   const layouts=[
     {c:[-0.36,0.78,0.12],a:[-0.30,0.22,0.93],L:1.00},
