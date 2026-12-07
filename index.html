@@ -36,6 +36,16 @@
         <button class="pill" data-flower="lily" type="button">Stargazer lily</button>
         <button id="nextFlower" class="next-button" type="button" aria-label="Next flower">→</button>
       </nav>
+      <div class="quality-indicator" id="quality-indicator" aria-live="polite">AUTO · BALANCED</div>
+      <div class="quality-control">
+        <label for="quality-setting">QUALITY</label>
+        <select id="quality-setting" aria-label="Rendering quality">
+          <option value="auto">Auto</option>
+          <option value="low">Low</option>
+          <option value="balanced">Balanced</option>
+          <option value="high">High</option>
+        </select>
+      </div>
       <div class="studio-controls" aria-label="Viewer controls">
         <button type="button" data-action="previous" aria-label="Previous flower" title="Previous flower">←</button>
         <button type="button" data-action="pause" aria-label="Pause animation" title="Pause animation">Ⅱ</button>
