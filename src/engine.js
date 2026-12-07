@@ -459,6 +459,46 @@ addEventListener('keydown', e => {
 let qualityFrameTime = 0;
 let qualityFrameSamples = 0;
 let lastQualityAdjustment = performance.now();
+let screenshotRequested = false;
+
+function requestScreenshot() {
+  if (screenshotRequested) return;
+  screenshotRequested = true;
+}
+
+function saveCurrentFrame() {
+  if (!screenshotRequested) return;
+  screenshotRequested = false;
+  if (typeof cv.toBlob !== 'function') {
+    showRendererStatus('PNG export is not supported by this browser.');
+    return;
+  }
+  const specimen = currentFlower;
+  try {
+    cv.toBlob(blob => {
+      if (!blob) {
+        showRendererStatus('The current frame could not be exported. Try again after the flower finishes opening.');
+        return;
+      }
+      const objectUrl = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = objectUrl;
+      anchor.download = 'botanical-' + specimen + '-' + new Date().toISOString().replace(/[:.]/g, '-') + '.png';
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1500);
+      const status = document.getElementById('runtime-status');
+      if (status) {
+        status.hidden = false;
+        status.textContent = 'PNG exported for ' + FLOWER_META[specimen].label + '.';
+        window.setTimeout(() => { if (status.textContent.startsWith('PNG exported')) status.hidden = true; }, 2600);
+      }
+    }, 'image/png');
+  } catch (error) {
+    showRendererStatus('PNG export failed: ' + (error?.message || 'Unknown capture error.'));
+  }
+}
 
 function frameLoop(now) {
   if (document.hidden) {
@@ -581,6 +621,8 @@ function frameLoop(now) {
     gl.drawArrays(gl.LINES, 0, B.hair.n);
   }
 
+  // Capture synchronously after drawing, before the browser discards the WebGL drawing buffer.
+  saveCurrentFrame();
   requestAnimationFrame(frameLoop);
 }
 requestAnimationFrame(frameLoop);
@@ -592,6 +634,7 @@ window.BotanicalStudio = Object.freeze({
   togglePause: () => { paused = !paused; return paused; },
   resetCamera: () => { mouse.tx = 0; mouse.ty = 0; zoom.target = 1; },
   setQuality: mode => setQualityMode(mode),
+  capture: () => requestScreenshot(),
   getQuality: () => ({ mode: qualityMode, tier: QUALITY_PRESETS[qualityTier].id }),
   getCurrentFlower: () => currentFlower
 });
