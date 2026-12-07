@@ -174,17 +174,6 @@ const FLOWER_META = {
 
 // Presentation order: Lily is the final flower in the sequence.
 const FLOWER_KEYS = ['rose', 'spider', 'sunflower', 'lavender', 'hydrangea', 'bouquet', 'lily'];
-let currentFlower = 'rose';
-const badgeEl = document.getElementById('badge');
-
-// Bloom transition state machine: 'closing' -> swap -> 'opening' -> 'idle'
-const bloom = {
-  phase: 'opening',
-  progress: 0.0,
-  pendingKey: null,
-  dir: 1.0
-};
-
 let geometryWorker = null;
 let geometryWorkerBusy = false;
 let geometryRequestId = 0;
