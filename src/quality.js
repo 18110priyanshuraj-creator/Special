@@ -27,15 +27,24 @@ export function reduceVertexData(input, keepRatio, verticesPerPrimitive = 1) {
 
   const primitiveWidth = FLOATS_PER_VERTEX * verticesPerPrimitive;
   const primitiveCount = Math.floor(source.length / primitiveWidth);
-  const selected = new Float32Array(Math.floor(primitiveCount * ratio) * primitiveWidth);
-  let outputOffset = 0;
+  const keep = new Uint8Array(primitiveCount);
+  let selectedCount = 0;
 
   for (let primitive = 0; primitive < primitiveCount; primitive += 1) {
     const hash = Math.imul(primitive + 1, 0x9e3779b1) >>> 0;
-    if (hash / 0xffffffff > ratio) continue;
+    if (hash / 0xffffffff <= ratio) {
+      keep[primitive] = 1;
+      selectedCount += 1;
+    }
+  }
+
+  const selected = new Float32Array(selectedCount * primitiveWidth);
+  let outputOffset = 0;
+  for (let primitive = 0; primitive < primitiveCount; primitive += 1) {
+    if (!keep[primitive]) continue;
     const start = primitive * primitiveWidth;
     selected.set(source.subarray(start, start + primitiveWidth), outputOffset);
     outputOffset += primitiveWidth;
   }
-  return outputOffset === selected.length ? selected : selected.slice(0, outputOffset);
+  return selected;
 }
