@@ -312,7 +312,7 @@ function setQualityMode(mode) {
   if (nextTier !== qualityTier) {
     qualityTier = nextTier;
     resize();
-    bloom.pendingKey = currentFlower;
+    bloom.pendingKey = bloom.pendingKey || currentFlower;
     bloom.phase = 'closing';
     bloom.progress = Math.max(bloom.progress, 0.35);
   }
