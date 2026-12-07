@@ -1163,7 +1163,7 @@ function applyFlowerGeometry(key) {
   document.querySelectorAll('.pill').forEach(btn => {
     const active = btn.dataset.flower === key;
     btn.classList.toggle('active', active);
-    if (active) btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    if (active) btn.scrollIntoView({ behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', inline: 'center', block: 'nearest' });
   });
 
   seedRng(20261110);
@@ -1174,6 +1174,7 @@ function applyFlowerGeometry(key) {
   uploadBuf(B.hair, HAIR);
   uploadBuf(B.fil, FIL);
   uploadBuf(B.conn, CONN);
+  window.dispatchEvent(new CustomEvent('botanical:flowerchange', { detail: { key } }));
 }
 
 function transitionToFlower(key, dir = 1.0) {
