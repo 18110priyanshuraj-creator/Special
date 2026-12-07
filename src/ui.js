@@ -44,6 +44,5 @@ document.addEventListener('fullscreenchange', () => {
   button.setAttribute('aria-label', active ? 'Exit fullscreen' : 'Enter fullscreen');
   button.title = active ? 'Exit fullscreen' : 'Fullscreen';
 });
-document.getElementById('nextFlower')?.addEventListener('click', () => window.BotanicalStudio?.next());
 
 renderFlowerInfo('rose');
