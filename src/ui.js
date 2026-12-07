@@ -49,3 +49,6 @@ renderFlowerInfo('rose');
 
 const qualitySelect = document.getElementById('quality-setting');
 qualitySelect?.addEventListener('change', event => window.BotanicalStudio?.setQuality(event.currentTarget.value));
+
+
+document.querySelector('[data-action="capture"]')?.addEventListener('click', () => window.BotanicalStudio?.capture());
