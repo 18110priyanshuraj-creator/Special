@@ -29,6 +29,7 @@ The test suite exercises the botanical metadata, adaptive-quality selection, det
 - Space toggles animation pause.
 - The viewer toolbar provides previous, pause, camera reset, and fullscreen controls.
 - Choose Auto, Low, Balanced, or High rendering quality. Auto mode samples frame times and adjusts geometry density and device-pixel ratio with a cooldown to avoid oscillation.
+- Export the current specimen frame as a PNG from the viewer toolbar; capture is requested after the next completed draw so it works with the non-preserved WebGL drawing buffer.
 
 ## Architecture
 
