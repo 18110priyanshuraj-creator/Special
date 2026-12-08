@@ -89,9 +89,143 @@
     white-space: nowrap;
     transition: opacity 0.28s ease, transform 0.28s ease;
   }
+
+  /* Puppy introduction: keep the original WebGL experience dormant until consent. */
+  #gl, #ui, #badge {
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .55s ease, visibility .55s ease;
+  }
+  body.experience-started #gl,
+  body.experience-started #ui,
+  body.experience-started #badge {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+  }
+  #intro {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    overflow: auto;
+    background:
+      radial-gradient(ellipse at 50% 36%, rgba(110, 54, 73, .34), transparent 48%),
+      radial-gradient(ellipse at 50% 100%, rgba(52, 33, 43, .52), transparent 54%),
+      #09070a;
+    opacity: 1;
+    transition: opacity .5s ease, transform .5s ease;
+  }
+  #intro[hidden] { display: none; }
+  #intro.is-leaving {
+    opacity: 0;
+    transform: scale(1.015);
+    pointer-events: none;
+  }
+  .intro-card {
+    width: min(100%, 480px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    text-align: center;
+    padding: clamp(18px, 4vw, 30px);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 28px;
+    background: linear-gradient(145deg, rgba(255,255,255,.085), rgba(255,255,255,.025));
+    box-shadow: 0 24px 80px rgba(0,0,0,.42), inset 0 1px rgba(255,255,255,.08);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+  .puppy-video {
+    display: block;
+    width: min(100%, 410px);
+    max-height: min(43vh, 340px);
+    aspect-ratio: 498 / 328;
+    object-fit: contain;
+    border-radius: 20px;
+    background: #171317;
+    box-shadow: 0 14px 38px rgba(0,0,0,.38);
+  }
+  .intro-message {
+    margin: 0;
+    color: #fff4f6;
+    font-size: clamp(21px, 5.4vw, 29px);
+    line-height: 1.3;
+    font-weight: 650;
+    letter-spacing: -.025em;
+    text-wrap: balance;
+  }
+  .intro-submessage {
+    margin: -10px 0 0;
+    color: rgba(255,235,240,.72);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  #startFlower {
+    appearance: none;
+    min-height: 52px;
+    min-width: 210px;
+    padding: 13px 25px;
+    border: 1px solid rgba(255,255,255,.25);
+    border-radius: 999px;
+    color: #fff;
+    background: linear-gradient(135deg, #f16f91, #d94e79 58%, #b63c68);
+    box-shadow: 0 10px 28px rgba(217,78,121,.3), inset 0 1px rgba(255,255,255,.35);
+    font: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: .01em;
+    cursor: pointer;
+    transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+    touch-action: manipulation;
+  }
+  #startFlower:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.06);
+    box-shadow: 0 14px 34px rgba(217,78,121,.4), inset 0 1px rgba(255,255,255,.4);
+  }
+  #startFlower:active { transform: translateY(0) scale(.98); }
+  #startFlower:focus-visible {
+    outline: 3px solid rgba(255,220,230,.9);
+    outline-offset: 4px;
+  }
+  #startFlower:disabled { cursor: default; opacity: .72; }
+  @media (max-height: 620px) {
+    #intro { padding: 12px; }
+    .intro-card { gap: 12px; padding: 14px; }
+    .puppy-video { max-height: 38vh; }
+    .intro-message { font-size: clamp(19px, 4vw, 24px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #intro, #gl, #ui, #badge, #startFlower { transition-duration: .01ms !important; }
+  }
+
 </style>
 </head>
 <body>
+
+<div id="intro" role="dialog" aria-modal="true" aria-labelledby="introMessage">
+  <main class="intro-card">
+    <video
+      class="puppy-video"
+      src="assets/puppy-intro.mp4"
+      autoplay
+      muted
+      loop
+      playsinline
+      preload="auto"
+      aria-label="A cute puppy waving its paw"
+    ></video>
+    <p class="intro-message" id="introMessage">Aap gussa mt kariya 🥺</p>
+    <p class="intro-submessage">Aapke liye ek chhota sa surprise hai</p>
+    <button id="startFlower" type="button">Aap ye lijiya ❤️</button>
+  </main>
+</div>
+
 <div id="badge">Lily &middot; Point-Lines</div>
 <canvas id="gl"></canvas>
 <nav id="ui" aria-label="Flower selector">
@@ -1224,7 +1358,7 @@ const badgeEl = document.getElementById('badge');
 
 // Bloom transition state machine: 'closing' -> swap -> 'opening' -> 'idle'
 const bloom = {
-  phase: 'opening',
+  phase: 'idle',
   progress: 0.0,
   pendingKey: null,
   dir: 1.0
@@ -1304,11 +1438,7 @@ document.getElementById('ui').addEventListener('click', e => {
   }
 });
 
-// Load the first flower in the requested sequence and unfurl on page open
-applyFlowerGeometry('rose');
-updateNextButton();
-bloom.phase = 'opening';
-bloom.progress = 0.0;
+// Flower geometry and the bloom timeline are intentionally started by the intro button.
 
 // Viewport & Responsive Sizing
 let W, H, DPR;
@@ -1487,7 +1617,36 @@ function frameLoop(now) {
 
   requestAnimationFrame(frameLoop);
 }
-requestAnimationFrame(frameLoop);
+
+// Start the original WebGL flower sequence only after the recipient taps the intro button.
+let introStarted = false;
+const introOverlay = document.getElementById('intro');
+const introStartButton = document.getElementById('startFlower');
+
+introStartButton.addEventListener('click', () => {
+  if (introStarted) return;
+  introStarted = true;
+  introStartButton.disabled = true;
+
+  document.body.classList.add('experience-started');
+  introOverlay.classList.add('is-leaving');
+
+  // Build the exact same first flower and use the existing bloom state machine.
+  applyFlowerGeometry('rose');
+  updateNextButton();
+  bloom.pendingKey = null;
+  bloom.dir = 1.0;
+  bloom.progress = 0.0;
+  bloom.phase = 'opening';
+  last = performance.now();
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.setTimeout(() => {
+    introOverlay.hidden = true;
+  }, reducedMotion ? 20 : 520);
+
+  requestAnimationFrame(frameLoop);
+});
 </script>
 </body>
 </html>
